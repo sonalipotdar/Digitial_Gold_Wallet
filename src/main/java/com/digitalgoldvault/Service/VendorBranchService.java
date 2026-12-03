@@ -18,7 +18,7 @@ public class VendorBranchService {
 
     private final VendorBranchRepository branchRepository;
     private final VendorRepository vendorRepository;
-    private final AddressesRepository addressRepository;
+    private final AddressRepository addressRepository;
 
 
     // 1. GET ALL BRANCHES WITH PAGINATION AND SEARCH
