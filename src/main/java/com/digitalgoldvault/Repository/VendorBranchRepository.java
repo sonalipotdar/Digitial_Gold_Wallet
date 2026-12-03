@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import com.digitalgoldvault.Entity.VendorBranch;
 
+@Repository
 public interface VendorBranchRepository
         extends JpaRepository<VendorBranch, Integer> {
 }
