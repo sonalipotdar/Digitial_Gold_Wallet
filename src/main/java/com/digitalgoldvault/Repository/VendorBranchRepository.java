@@ -1,4 +1,10 @@
 package com.digitalgoldvault.Repository;
 
-public class VendorBranchRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.digitalgoldvault.Entity.VendorBranch;
+
+public interface VendorBranchRepository
+        extends JpaRepository<VendorBranch, Integer> {
 }
