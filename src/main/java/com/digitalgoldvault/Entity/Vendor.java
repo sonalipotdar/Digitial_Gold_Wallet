@@ -19,7 +19,7 @@ public class Vendor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vendor_id")
-    private Long vendorId;
+    private Integer vendorId;
 
     @Column(name = "vendor_name", length = 100)
     private String vendorName;

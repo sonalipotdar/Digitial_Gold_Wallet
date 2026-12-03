@@ -13,7 +13,7 @@ public class VendorBranchResponse {
 
     private Integer branchId;
 
-    private Long vendorId;
+    private Integer vendorId;
     private String vendorName;
 
     private Integer addressId;

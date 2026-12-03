@@ -6,8 +6,9 @@ import com.digitalgoldvault.Entity.Addresses;
 import com.digitalgoldvault.Entity.Vendor;
 import com.digitalgoldvault.Entity.VendorBranch;
 import com.digitalgoldvault.Service.VendorBranchService;
-
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -15,11 +16,14 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/vendor-branches")
-@RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class VendorBranchController {
 
+
     private final VendorBranchService branchService;
+
+    public VendorBranchController(VendorBranchService branchService) {
+        this.branchService = branchService;
+    }
 
     // Get all branches
     @GetMapping
