@@ -1,77 +1,64 @@
 
 package com.digitalgoldvault.Service;
 
-import com.digitalgoldvault.DTO.VendorBranchResponse;
 import com.digitalgoldvault.Entity.VendorBranch;
-import com.digitalgoldvault.Entity.Vendor;
-import com.digitalgoldvault.Entity.Addresses;
 import com.digitalgoldvault.Repository.VendorBranchRepository;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.*;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class VendorBranchService {
 
-    private final VendorBranchRepository branchRepository;
+    private final VendorBranchRepository vendorBranchRepository;
 
-    // Get all branches with search and pagination
-    public Page<VendorBranchResponse> getAllBranches(
-            String search, int page, int size) {
+    // Constructor Injection
+    public VendorBranchService(
+            VendorBranchRepository vendorBranchRepository) {
+        this.vendorBranchRepository = vendorBranchRepository;
+    }
 
-        Pageable pageable = PageRequest.of(page, size);
+    // Add Vendor Branch
+    public VendorBranch addVendorBranch(VendorBranch branch) {
+        return vendorBranchRepository.save(branch);
+    }
 
-        Page<VendorBranch> branches;
+    // Get All Vendor Branches
+    public List<VendorBranch> getAllVendorBranches() {
+        return vendorBranchRepository.findAll();
+    }
 
-        if (search == null || search.isBlank()) {
-            branches = branchRepository.findAll(pageable);
-        } else {
-            try {
-                int id = Integer.parseInt(search.trim());
+    // Get Vendor Branch By ID
+    public Optional<VendorBranch> getVendorBranchById(Integer id) {
+        return vendorBranchRepository.findById(id);
+    }
 
-                branches = branchRepository
-                        .findByBranchIdOrVendor_VendorIdOrAddress_Id(
-                                id, (long) id, id, pageable);
+    // Update Vendor Branch
+    public VendorBranch updateVendorBranch(
+            Integer id, VendorBranch branch) {
 
-            } catch (NumberFormatException e) {
-                branches = Page.empty(pageable);
-            }
+        VendorBranch existingBranch =
+                vendorBranchRepository.findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Vendor branch not found"));
+
+        existingBranch.setVendor(branch.getVendor());
+        existingBranch.setAddress(branch.getAddress());
+        existingBranch.setQuantity(branch.getQuantity());
+
+        return vendorBranchRepository.save(existingBranch);
+    }
+
+    // Delete Vendor Branch
+    public void deleteVendorBranch(Integer id) {
+
+        if (!vendorBranchRepository.existsById(id)) {
+            throw new RuntimeException("Vendor branch not found");
         }
 
-        return branches.map(this::convertToResponse);
-    }
-
-    // Get one branch using branch ID
-    public VendorBranchResponse getBranchById(Integer id) {
-
-        VendorBranch branch = branchRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Branch not found"));
-
-        return convertToResponse(branch);
-    }
-
-    // Convert branch details into response format
-    private VendorBranchResponse convertToResponse(
-            VendorBranch branch) {
-
-        Vendor vendor = branch.getVendor();
-        Addresses address = branch.getAddress();
-
-        return new VendorBranchResponse(
-                branch.getBranchId(),
-                vendor.getVendorId(),
-                vendor.getVendorName(),
-                address.getId(),
-                address.getStreet(),
-                address.getCity(),
-                address.getState(),
-                address.getPostalCode(),
-                address.getCountry(),
-                branch.getQuantity(),
-                branch.getCreatedAt()
-        );
+        vendorBranchRepository.deleteById(id);
     }
 }
