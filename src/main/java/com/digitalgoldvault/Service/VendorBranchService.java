@@ -4,9 +4,10 @@ package com.digitalgoldvault.Service;
 import com.digitalgoldvault.Entity.VendorBranch;
 import com.digitalgoldvault.Repository.VendorBranchRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -26,12 +27,15 @@ public class VendorBranchService {
     }
 
     // Get All Vendor Branches
-    public List<VendorBranch> getAllVendorBranches() {
-        return vendorBranchRepository.findAll();
+    public Page<VendorBranch> getAllVendorBranches(String search, Pageable pageable) {
+        if (search == null || search.isBlank()) {
+            return vendorBranchRepository.findAll(pageable);
+        }
+        return vendorBranchRepository.search(search.trim(), pageable);
     }
 
     // Get Vendor Branch By ID
-    public Optional<VendorBranch> getVendorBranchById(Integer id) {
+    public Optional<VendorBranch> getBranchById(Integer id) {
         return vendorBranchRepository.findById(id);
     }
 

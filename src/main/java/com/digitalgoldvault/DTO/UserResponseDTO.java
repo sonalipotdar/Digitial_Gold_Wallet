@@ -1,18 +1,22 @@
 package com.digitalgoldvault.DTO;
 
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
 
+@Getter
 public class UserResponseDTO {
 
-    private Long userId;
+    private Integer userId;
     private String username;
     private String email;
     private BigDecimal balance;
 
 
-    public UserResponseDTO(Long userId, String username,
+
+    public UserResponseDTO(Integer userId, String username,
                            String email, BigDecimal balance) {
         this.userId = userId;
         this.username = username;
@@ -20,19 +24,4 @@ public class UserResponseDTO {
         this.balance = balance;
     }
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public BigDecimal getBalance() {
-        return balance;
-    }
 }
