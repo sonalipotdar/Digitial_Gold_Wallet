@@ -1,64 +1,41 @@
+
 package com.digitalgoldvault.Service;
 
-import com.digitalgoldvault.DTO.*;
-import com.digitalgoldvault.Entity.*;
-import com.digitalgoldvault.Repository.*;
+import com.digitalgoldvault.DTO.VendorBranchResponse;
+import com.digitalgoldvault.Entity.VendorBranch;
+import com.digitalgoldvault.Entity.Vendor;
+import com.digitalgoldvault.Entity.Addresses;
+import com.digitalgoldvault.Repository.VendorBranchRepository;
 
 import lombok.RequiredArgsConstructor;
-
-import org.springframework.data.domain.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.*;
 
 @Service
 @RequiredArgsConstructor
 public class VendorBranchService {
 
     private final VendorBranchRepository branchRepository;
-    private final VendorRepository vendorRepository;
-    private final AddressRepository addressRepository;
 
-
-    // 1. GET ALL BRANCHES WITH PAGINATION AND SEARCH
-
-    @Transactional(readOnly = true)
+    // Get all branches with search and pagination
     public Page<VendorBranchResponse> getAllBranches(
             String search, int page, int size) {
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by("branchId").ascending()
-        );
+        Pageable pageable = PageRequest.of(page, size);
 
         Page<VendorBranch> branches;
 
         if (search == null || search.isBlank()) {
-
             branches = branchRepository.findAll(pageable);
-
         } else {
-
             try {
-
-                Integer branchOrAddressId =
-                        Integer.valueOf(search.trim());
-
-                Long vendorId =
-                        Long.valueOf(search.trim());
+                int id = Integer.parseInt(search.trim());
 
                 branches = branchRepository
-                        .findByBranchIdOrVendor_VendorIdOrAddresses_Id(
-                                branchOrAddressId,
-                                vendorId,
-                                branchOrAddressId,
-                                pageable
-                        );
+                        .findByBranchIdOrVendor_VendorIdOrAddress_Id(
+                                id, (long) id, id, pageable);
 
             } catch (NumberFormatException e) {
-
                 branches = Page.empty(pageable);
             }
         }
@@ -66,95 +43,17 @@ public class VendorBranchService {
         return branches.map(this::convertToResponse);
     }
 
-
-    // 2. VIEW BRANCH BY ID
-
-    @Transactional(readOnly = true)
+    // Get one branch using branch ID
     public VendorBranchResponse getBranchById(Integer id) {
 
         VendorBranch branch = branchRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Branch not found"
-                ));
+                .orElseThrow(() ->
+                        new RuntimeException("Branch not found"));
 
         return convertToResponse(branch);
     }
 
-
-    // 3. ADD NEW BRANCH
-
-    @Transactional
-    public VendorBranchResponse addBranch(
-            VendorBranchRequest request) {
-
-        Vendor vendor = vendorRepository
-                .findById(request.getVendorId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Vendor not found"
-                ));
-
-        Addresses address = addressRepository
-                .findById(request.getAddressId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Address not found"
-                ));
-
-        VendorBranch branch = new VendorBranch();
-
-        branch.setVendor(vendor);
-        branch.setAddress(address);
-        branch.setQuantity(request.getQuantity());
-
-        VendorBranch savedBranch =
-                branchRepository.save(branch);
-
-        return convertToResponse(savedBranch);
-    }
-
-
-    // 4. UPDATE EXISTING BRANCH
-
-    @Transactional
-    public VendorBranchResponse updateBranch(
-            Integer id,
-            VendorBranchRequest request) {
-
-        VendorBranch branch = branchRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Branch not found"
-                ));
-
-        Vendor vendor = vendorRepository
-                .findById(request.getVendorId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Vendor not found"
-                ));
-
-        Addresses address = addressRepository
-                .findById(request.getAddressId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Address not found"
-                ));
-
-        branch.setVendor(vendor);
-        branch.setAddress(address);
-        branch.setQuantity(request.getQuantity());
-
-        VendorBranch updatedBranch =
-                branchRepository.save(branch);
-
-        return convertToResponse(updatedBranch);
-    }
-
-
-    // 5. CONVERT ENTITY TO RESPONSE DTO
-
+    // Convert branch details into response format
     private VendorBranchResponse convertToResponse(
             VendorBranch branch) {
 
@@ -162,19 +61,15 @@ public class VendorBranchService {
         Addresses address = branch.getAddress();
 
         return new VendorBranchResponse(
-
                 branch.getBranchId(),
-
-                vendor != null ? vendor.getVendorId() : null,
-                vendor != null ? vendor.getVendorName() : null,
-
-                address != null ? address.getId() : null,
-                address != null ? address.getStreet() : null,
-                address != null ? address.getCity() : null,
-                address != null ? address.getState() : null,
-                address != null ? address.getPostalCode() : null,
-                address != null ? address.getCountry() : null,
-
+                vendor.getVendorId(),
+                vendor.getVendorName(),
+                address.getId(),
+                address.getStreet(),
+                address.getCity(),
+                address.getState(),
+                address.getPostalCode(),
+                address.getCountry(),
                 branch.getQuantity(),
                 branch.getCreatedAt()
         );
