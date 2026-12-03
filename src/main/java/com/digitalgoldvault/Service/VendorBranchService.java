@@ -18,7 +18,7 @@ public class VendorBranchService {
 
     private final VendorBranchRepository branchRepository;
     private final VendorRepository vendorRepository;
-    private final AddressRepository addressRepository;
+    private final AddressesRepository addressRepository;
 
 
     // 1. GET ALL BRANCHES WITH PAGINATION AND SEARCH
@@ -50,7 +50,7 @@ public class VendorBranchService {
                         Long.valueOf(search.trim());
 
                 branches = branchRepository
-                        .findByBranchIdOrVendor_VendorIdOrAddress_Id(
+                        .findByBranchIdOrVendor_VendorIdOrAddresses_Id(
                                 branchOrAddressId,
                                 vendorId,
                                 branchOrAddressId,
