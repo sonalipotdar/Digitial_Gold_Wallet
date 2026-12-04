@@ -27,11 +27,8 @@ public class VendorBranchService {
     }
 
     // Get All Vendor Branches
-    public Page<VendorBranch> getAllVendorBranches(String search, Pageable pageable) {
-        if (search == null || search.isBlank()) {
-            return vendorBranchRepository.findAll(pageable);
-        }
-        return vendorBranchRepository.search(search.trim(), pageable);
+    public Page<VendorBranch> getAllVendorBranches(Pageable pageable) {
+        return vendorBranchRepository.findAll(pageable);
     }
 
     // Get Vendor Branch By ID

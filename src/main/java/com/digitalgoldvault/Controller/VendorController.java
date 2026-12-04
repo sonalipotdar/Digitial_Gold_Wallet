@@ -45,7 +45,7 @@ public class VendorController {
 
     // 3. Get Vendor By ID
     @GetMapping("/{id}")
-    public ResponseEntity<Vendor> getVendorById(@PathVariable Long id) {
+    public ResponseEntity<Vendor> getVendorById(@PathVariable Integer id) {
 
         return vendorRepository.findById(id)
                 .map(ResponseEntity::ok)
@@ -55,7 +55,7 @@ public class VendorController {
     // 4. Update Vendor
     @PutMapping("/{id}")
     public ResponseEntity<?> updateVendor(
-            @PathVariable Long id,
+            @PathVariable Integer id,
             @RequestBody Vendor vendor) {
 
         return vendorRepository.findById(id)
@@ -80,7 +80,7 @@ public class VendorController {
 
     // 5. Delete Vendor
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteVendor(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteVendor(@PathVariable Integer id) {
 
         if (!vendorRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

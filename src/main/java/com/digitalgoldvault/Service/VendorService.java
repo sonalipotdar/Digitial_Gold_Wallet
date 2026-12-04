@@ -35,12 +35,12 @@ public class VendorService {
     }
 
     // Get Vendor By ID
-    public Optional<Vendor> getVendorById(Long id) {
+    public Optional<Vendor> getVendorById(Integer id) {
         return vendorRepository.findById(id);
     }
 
     // Update Vendor
-    public Vendor updateVendor(Long id, Vendor vendor) {
+    public Vendor updateVendor(Integer id, Vendor vendor) {
         Vendor existingVendor = vendorRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Vendor not found"));
@@ -66,7 +66,7 @@ public class VendorService {
     }
 
     // Delete Vendor
-    public void deleteVendor(Long id) {
+    public void deleteVendor(Integer id) {
         if (!vendorRepository.existsById(id)) {
             throw new RuntimeException("Vendor not found");
         }

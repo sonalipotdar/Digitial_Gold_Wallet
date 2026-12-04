@@ -28,14 +28,10 @@ public class VendorBranchController {
     // Get all branches
     @GetMapping
     public ResponseEntity<Page<VendorBranchResponse>> getAllBranches(
-            @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<VendorBranch> branches = branchService.getAllVendorBranches(
-                search,
-                PageRequest.of(page, size)
-        );
+        Page<VendorBranch> branches = branchService.getAllVendorBranches(PageRequest.of(page, size));
 
         return ResponseEntity.ok(branches.map(this::toResponse));
     }
