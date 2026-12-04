@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/vendors")
+@RequestMapping("/sonali")
 public class VendorController {
 
     private final VendorRepository vendorRepository;
@@ -37,20 +37,13 @@ public class VendorController {
     }
 
     // 2. Get All Vendors
-    @GetMapping
+    @GetMapping("/vendors")
     public ResponseEntity<List<Vendor>> getAllVendors() {
 
         return ResponseEntity.ok(vendorRepository.findAll());
     }
 
-    // 3. Get Vendor By ID
-    @GetMapping("/{id}")
-    public ResponseEntity<Vendor> getVendorById(@PathVariable Long id) {
 
-        return vendorRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
 
     // 4. Update Vendor
     @PutMapping("/{id}")
@@ -78,16 +71,5 @@ public class VendorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // 5. Delete Vendor
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteVendor(@PathVariable Long id) {
 
-        if (!vendorRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        vendorRepository.deleteById(id);
-
-        return ResponseEntity.noContent().build();
-    }
 }
