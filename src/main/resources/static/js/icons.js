@@ -161,23 +161,6 @@ window.VAULT_ICONS = {
     `,
 
 
-    // ================= SEARCH ICON =================
-
-    search: `
-        <svg aria-hidden="true"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.65"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-
-            <circle cx="10.5" cy="10.5" r="6.5"/>
-            <path d="m16 16 4 4"/>
-
-        </svg>
-    `,
-
 
     // ================= VIEW ICON =================
 

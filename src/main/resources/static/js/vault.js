@@ -16,7 +16,6 @@ window.Vault = (() => {
     let seq = 0;
     let dialogSeq = 0;
     let initialized = false;
-    let timer;
     let toastTimer;
 
 
@@ -40,6 +39,8 @@ window.Vault = (() => {
 
     const idField = () => m.fields[0].key;
 
+    const tableFields = () => m.fields.filter(f => f.showInTable !== false);
+
 
     // ================= API CONFIGURATION =================
 
@@ -50,10 +51,12 @@ window.Vault = (() => {
         async request(url, opts) {
 
             const r = await fetch(url, opts);
-            const json = await r.json();
+            const body = await r.text();
+            let json;
+            try { json = JSON.parse(body); } catch { json = {}; }
 
             if (!r.ok) {
-                throw Error(json.message || 'Request failed.');
+                throw Error(json.message || json.detail || `Request failed (${r.status}).`);
             }
 
             return json;
@@ -62,14 +65,13 @@ window.Vault = (() => {
 
         // Fetch Paginated Records
 
-        page(key, page, size, q) {
+        page(key, page, size) {
 
             return this.request(
                 `/api/modules/${key}?` +
                 new URLSearchParams({
                     page,
                     size,
-                    q
                 })
             );
         },
@@ -194,9 +196,8 @@ window.Vault = (() => {
         data = null;
 
 
-        // Reset Search and Page Size
+        // Reset Page Size
 
-        $('search').value = '';
         $('pageSize').value = '10';
 
 
@@ -237,7 +238,7 @@ window.Vault = (() => {
 
         head.replaceChildren(
 
-            ...m.fields.map(f => text('th', f.label)),
+            ...tableFields().map(f => text('th', f.label)),
 
             text('th', 'Actions')
         );
@@ -248,19 +249,6 @@ window.Vault = (() => {
         if (!initialized) {
 
             initialized = true;
-
-
-            // Search Event
-
-            $('search').addEventListener('input', () => {
-
-                clearTimeout(timer);
-
-                timer = setTimeout(() => {
-                    load(0);
-                }, 200);
-
-            });
 
 
             // Page Size Change
@@ -317,9 +305,6 @@ window.Vault = (() => {
 
         const size = Number($('pageSize').value);
 
-        const q = $('search').value.trim();
-
-
         // Loading State
 
         empty('Loading records…');
@@ -337,7 +322,6 @@ window.Vault = (() => {
                 module.key,
                 page,
                 size,
-                q
             );
 
 
@@ -348,6 +332,9 @@ window.Vault = (() => {
             }
 
 
+            if (result.totalPages > 0 && page >= result.totalPages) {
+                return load(result.totalPages - 1);
+            }
             data = result;
 
             current = result.page;
@@ -384,7 +371,7 @@ window.Vault = (() => {
             'empty' + (error ? ' error' : '')
         );
 
-        td.colSpan = m.fields.length + 1;
+        td.colSpan = tableFields().length + 1;
 
         tr.append(td);
 
@@ -406,7 +393,7 @@ window.Vault = (() => {
         if (!data.rows.length) {
 
             empty(
-                'No records found. Try another search or add a record.'
+                'No records found. Add a record to get started.'
             );
 
         }
@@ -421,7 +408,7 @@ window.Vault = (() => {
 
             // Generate Table Columns
 
-            for (const f of m.fields) {
+            for (const f of tableFields()) {
 
                 const value = format(f, row[f.key]);
 
@@ -438,7 +425,7 @@ window.Vault = (() => {
                             ? 'money-cell'
 
                             : f.key === 'name' ||
-                              f.key === 'vendor_name'
+                            f.key === 'vendorName'
                                 ? 'name-cell'
                                 : ''
                 );
@@ -712,7 +699,7 @@ window.Vault = (() => {
         const active = m.fields.filter(
 
             f => action === 'view' ||
-                !['id', 'date'].includes(f.kind)
+                (!f.readOnly && !['id', 'date'].includes(f.kind))
 
         );
 
@@ -1008,6 +995,13 @@ window.Vault = (() => {
         );
 
 
+        // Normalize blank optional fields and foreign-key IDs
+        for (const f of m.fields) {
+            if (!(f.key in values)) continue;
+            if (values[f.key] === '') values[f.key] = null;
+            else if (f.kind === 'select') values[f.key] = Number(values[f.key]);
+        }
+
         // Disable Save Button During Request
 
         $('saveRecord').disabled = true;
@@ -1046,18 +1040,11 @@ window.Vault = (() => {
 
 
             // Reload Table Records
-
             load(
 
                 id == null
 
-                    ? Math.max(
-                        0,
-                        Math.ceil(
-                            ((data?.total ?? 0) + 1) /
-                            Number($('pageSize').value)
-                        ) - 1
-                    )
+                    ? 0
 
                     : current
 

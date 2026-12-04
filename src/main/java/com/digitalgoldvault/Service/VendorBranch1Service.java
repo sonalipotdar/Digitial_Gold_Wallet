@@ -11,12 +11,12 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 @Service
-public class VendorBranchService {
+public class VendorBranch1Service {
 
     private final VendorBranchRepository vendorBranchRepository;
 
     // Constructor Injection
-    public VendorBranchService(
+    public VendorBranch1Service(
             VendorBranchRepository vendorBranchRepository) {
         this.vendorBranchRepository = vendorBranchRepository;
     }
@@ -27,11 +27,8 @@ public class VendorBranchService {
     }
 
     // Get All Vendor Branches
-    public Page<VendorBranch> getAllVendorBranches(String search, Pageable pageable) {
-        if (search == null || search.isBlank()) {
-            return vendorBranchRepository.findAll(pageable);
-        }
-        return vendorBranchRepository.search(search.trim(), pageable);
+    public Page<VendorBranch> getAllVendorBranches(Pageable pageable) {
+        return vendorBranchRepository.findAll(pageable);
     }
 
     // Get Vendor Branch By ID

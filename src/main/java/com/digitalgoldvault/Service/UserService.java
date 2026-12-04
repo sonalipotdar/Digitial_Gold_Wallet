@@ -6,17 +6,27 @@ import com.digitalgoldvault.DTO.UserResponseDTO;
 import com.digitalgoldvault.Entity.User;
 import com.digitalgoldvault.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.digitalgoldvault.DTO.UserDTO;
+import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
+import com.digitalgoldvault.DTO.UserDTO;
+import com.digitalgoldvault.DTO.AddressRequestDTO;
+import com.digitalgoldvault.Entity.Addresses;
+import com.digitalgoldvault.Repository.AddressesRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+
 
 @Service
 public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AddressesRepository addressesRepository;
 
     // Fetch all users with only required fields
     public List<UserResponseDTO> getAllUsers() {
@@ -32,6 +42,7 @@ public class UserService {
                 ))
                 .toList();
     }
+
     //pagination
     public Page<UserResponseDTO> getUsersPage(Pageable pageable) {
         return userRepository.findAll(pageable)
@@ -43,17 +54,37 @@ public class UserService {
                 ));
     }
 
-    // ADD
+
+    @Transactional
     public UserResponseDTO addUser(UserDTO dto) {
+
+        // Create and save new address
+        Addresses address = new Addresses();
+        address.setStreet(dto.address().getStreet());
+        address.setCity(dto.address().getCity());
+        address.setState(dto.address().getState());
+        address.setPostalCode(dto.address().getPostalCode());
+        address.setCountry(dto.address().getCountry());
+
+        Addresses savedAddress = addressesRepository.save(address);
+
+        // Create and save user
         User user = new User();
         user.setName(dto.name());
         user.setEmail(dto.email());
-        user.setBalance(dto.balance() != null ? dto.balance() : BigDecimal.ZERO);
+        user.setAddressId(savedAddress.getId());
+        user.setBalance(BigDecimal.ZERO);
 
         User saved = userRepository.save(user);
-        return new UserResponseDTO(saved.getUserId(), saved.getName(),
-                saved.getEmail(), saved.getBalance());
+
+        return new UserResponseDTO(
+                saved.getUserId(),
+                saved.getName(),
+                saved.getEmail(),
+                saved.getBalance()
+        );
     }
+
 
     // EDIT
     public UserResponseDTO updateUser(Integer id, UserDTO dto) {
@@ -70,5 +101,9 @@ public class UserService {
         return new UserResponseDTO(saved.getUserId(), saved.getName(),
                 saved.getEmail(), saved.getBalance());
     }
+
+
+
+
 
 }

@@ -5,10 +5,7 @@ import com.digitalgoldvault.DTO.*;
 import com.digitalgoldvault.Entity.Addresses;
 import com.digitalgoldvault.Entity.Vendor;
 import com.digitalgoldvault.Entity.VendorBranch;
-import com.digitalgoldvault.Service.VendorBranchService;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.digitalgoldvault.Service.VendorBranch1Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
@@ -19,23 +16,19 @@ import org.springframework.web.bind.annotation.*;
 public class VendorBranchController {
 
 
-    private final VendorBranchService branchService;
+    private final VendorBranch1Service branchService;
 
-    public VendorBranchController(VendorBranchService branchService) {
+    public VendorBranchController(VendorBranch1Service branchService) {
         this.branchService = branchService;
     }
 
     // Get all branches
     @GetMapping
     public ResponseEntity<Page<VendorBranchResponse>> getAllBranches(
-            @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<VendorBranch> branches = branchService.getAllVendorBranches(
-                search,
-                PageRequest.of(page, size)
-        );
+        Page<VendorBranch> branches = branchService.getAllVendorBranches(PageRequest.of(page, size));
 
         return ResponseEntity.ok(branches.map(this::toResponse));
     }
