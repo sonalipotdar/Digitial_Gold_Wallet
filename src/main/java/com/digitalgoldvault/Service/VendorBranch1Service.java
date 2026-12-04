@@ -11,12 +11,12 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 @Service
-public class VendorBranchService {
+public class VendorBranch1Service {
 
     private final VendorBranchRepository vendorBranchRepository;
 
     // Constructor Injection
-    public VendorBranchService(
+    public VendorBranch1Service(
             VendorBranchRepository vendorBranchRepository) {
         this.vendorBranchRepository = vendorBranchRepository;
     }
