@@ -12,7 +12,7 @@ public interface VendorBranchRepository
 
     Page<VendorBranch> findByBranchIdOrVendor_VendorIdOrAddress_Id(
             Integer branchId,
-            Long vendorId,
+            Integer vendorId,
             Integer addressId,
             Pageable pageable
     );

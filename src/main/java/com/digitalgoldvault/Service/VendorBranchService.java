@@ -33,7 +33,7 @@ public class VendorBranchService {
 
                 branches = branchRepository
                         .findByBranchIdOrVendor_VendorIdOrAddress_Id(
-                                id, (long) id, id, pageable);
+                                id, id, id, pageable);
 
             } catch (NumberFormatException e) {
                 branches = Page.empty(pageable);
