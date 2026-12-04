@@ -1,0 +1,53 @@
+package com.digitalgoldvault.Controller;
+
+import com.digitalgoldvault.DTO.UserDTO;
+import com.digitalgoldvault.DTO.UserResponseDTO;
+import com.digitalgoldvault.Service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/srishti")
+public class UserVirtualGold {
+
+    @Autowired
+    private UserService userService;
+
+
+    @GetMapping("/users")
+    public List<UserResponseDTO> getAllUsers() {
+        return userService.getAllUsers();
+    }
+
+    // Paginated users
+    @GetMapping("/users/page")
+    public Page<UserResponseDTO> getUsersPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("userId").ascending());
+        return userService.getUsersPage(pageable);
+    }
+
+
+    // ADD USER
+    @PostMapping("/users")
+    public UserResponseDTO addUser(@RequestBody UserDTO dto) {
+        return userService.addUser(dto);
+    }
+
+    // UPDATE USER
+    @PutMapping("/users/{id}")
+    public UserResponseDTO updateUser(
+            @PathVariable Integer id,
+            @RequestBody UserDTO dto) {
+        return userService.updateUser(id, dto);
+    }
+
+}
