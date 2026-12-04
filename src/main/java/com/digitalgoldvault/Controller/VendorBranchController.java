@@ -13,12 +13,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/vendor-branches")
-public class VendorBranch1Controller {
+public class VendorBranchController {
 
 
     private final VendorBranch1Service branchService;
 
-    public VendorBranch1Controller(VendorBranch1Service branchService) {
+    public VendorBranchController(VendorBranch1Service branchService) {
         this.branchService = branchService;
     }
 

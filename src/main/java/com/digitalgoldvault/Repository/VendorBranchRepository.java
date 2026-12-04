@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 @Repository
-public interface VendorBranch1Repository
+public interface VendorBranchRepository
         extends JpaRepository<VendorBranch, Integer> {
 
     Page<VendorBranch>

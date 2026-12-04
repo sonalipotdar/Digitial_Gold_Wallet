@@ -48,7 +48,7 @@ public class VendorController {
     // 4. Update Vendor
     @PutMapping("/{id}")
     public ResponseEntity<?> updateVendor(
-            @PathVariable Long id,
+            @PathVariable Integer id,
             @RequestBody Vendor vendor) {
 
         return vendorRepository.findById(id)
