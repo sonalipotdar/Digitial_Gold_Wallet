@@ -103,7 +103,7 @@ public class MasterTableService {
         String email = in.email().trim();
 
         if (id == null
-                ? users.existsByEmailIgnoreCase(email)
+            ? users.existsByEmailIgnoreCase(email)
                 : users.existsByEmailIgnoreCaseAndUserIdNot(email, id)) {
 
             throw duplicate("User email");
