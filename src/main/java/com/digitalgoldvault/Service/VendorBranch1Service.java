@@ -1,65 +1,77 @@
 
 package com.digitalgoldvault.Service;
 
+import com.digitalgoldvault.DTO.VendorBranchResponse;
 import com.digitalgoldvault.Entity.VendorBranch;
+import com.digitalgoldvault.Entity.Vendor;
+import com.digitalgoldvault.Entity.Addresses;
 import com.digitalgoldvault.Repository.VendorBranchRepository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
+import org.springframework.data.domain.*;
 
 @Service
-public class VendorBranch1Service {
+@RequiredArgsConstructor
+public class VendorBranchService {
 
-    private final VendorBranchRepository vendorBranchRepository;
+    private final VendorBranchRepository branchRepository;
 
-    // Constructor Injection
-    public VendorBranch1Service(
-            VendorBranchRepository vendorBranchRepository) {
-        this.vendorBranchRepository = vendorBranchRepository;
-    }
+    // Get all branches with search and pagination
+    public Page<VendorBranchResponse> getAllBranches(
+            String search, int page, int size) {
 
-    // Add Vendor Branch
-    public VendorBranch addVendorBranch(VendorBranch branch) {
-        return vendorBranchRepository.save(branch);
-    }
+        Pageable pageable = PageRequest.of(page, size);
 
-    // Get All Vendor Branches
-    public Page<VendorBranch> getAllVendorBranches(Pageable pageable) {
-        return vendorBranchRepository.findAll(pageable);
-    }
+        Page<VendorBranch> branches;
 
-    // Get Vendor Branch By ID
-    public Optional<VendorBranch> getBranchById(Integer id) {
-        return vendorBranchRepository.findById(id);
-    }
+        if (search == null || search.isBlank()) {
+            branches = branchRepository.findAll(pageable);
+        } else {
+            try {
+                int id = Integer.parseInt(search.trim());
 
-    // Update Vendor Branch
-    public VendorBranch updateVendorBranch(
-            Integer id, VendorBranch branch) {
+                branches = branchRepository
+                        .findByBranchIdOrVendor_VendorIdOrAddress_Id(
+                                id, id, id, pageable);
 
-        VendorBranch existingBranch =
-                vendorBranchRepository.findById(id)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Vendor branch not found"));
-
-        existingBranch.setVendor(branch.getVendor());
-        existingBranch.setAddress(branch.getAddress());
-        existingBranch.setQuantity(branch.getQuantity());
-
-        return vendorBranchRepository.save(existingBranch);
-    }
-
-    // Delete Vendor Branch
-    public void deleteVendorBranch(Integer id) {
-
-        if (!vendorBranchRepository.existsById(id)) {
-            throw new RuntimeException("Vendor branch not found");
+            } catch (NumberFormatException e) {
+                branches = Page.empty(pageable);
+            }
         }
 
-        vendorBranchRepository.deleteById(id);
+        return branches.map(this::convertToResponse);
+    }
+
+    // Get one branch using branch ID
+    public VendorBranchResponse getBranchById(Integer id) {
+
+        VendorBranch branch = branchRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Branch not found"));
+
+        return convertToResponse(branch);
+    }
+
+    // Convert branch details into response format
+    private VendorBranchResponse convertToResponse(
+            VendorBranch branch) {
+
+        Vendor vendor = branch.getVendor();
+        Addresses address = branch.getAddress();
+
+        return new VendorBranchResponse(
+                branch.getBranchId(),
+                vendor.getVendorId(),
+                vendor.getVendorName(),
+                address.getId(),
+                address.getStreet(),
+                address.getCity(),
+                address.getState(),
+                address.getPostalCode(),
+                address.getCountry(),
+                branch.getQuantity(),
+                branch.getCreatedAt()
+        );
     }
 }
