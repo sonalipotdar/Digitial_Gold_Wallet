@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/altamash")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class VendorBranchController {
 
     private final VendorBranchService branchService;

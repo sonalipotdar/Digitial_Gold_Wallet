@@ -46,7 +46,8 @@ public class UserPayments {
                         payment.getAmount(),
                         payment.getPaymentStatus(),
                         payment.getTransactionType(),
-                        payment.getPaymentMethod()
+                        payment.getPaymentMethod(),
+                        payment.getCreatedAt()
                 ))
                 .toList();
 

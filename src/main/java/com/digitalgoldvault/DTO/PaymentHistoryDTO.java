@@ -6,6 +6,7 @@ import com.digitalgoldvault.Entity.Enum.PaymentStatus;
 import com.digitalgoldvault.Entity.Enum.TransactionType;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record PaymentHistoryDTO(
@@ -28,7 +29,9 @@ public record PaymentHistoryDTO(
 
             TransactionType transactionType,
 
-            PaymentMethod paymentMethod
+            PaymentMethod paymentMethod,
+
+            LocalDateTime CreatedAt
 
     ) {
     }
