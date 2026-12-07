@@ -11,7 +11,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.digitalgoldvault.DTO.PhysicalGoldDTO;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +31,10 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    @GetMapping("/Users/{id}")
+    public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
+        return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
+    }
     // Paginated users
     @GetMapping("/Users/page")
     public Page<UserResponseDTO> getUsersPage(
