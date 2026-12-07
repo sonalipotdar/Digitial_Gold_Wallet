@@ -8,15 +8,16 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
-public class VendorBranch1Service {
+public class VendorBranchService {
 
     private final VendorBranchRepository vendorBranchRepository;
 
     // Constructor Injection
-    public VendorBranch1Service(
+    public VendorBranchService(
             VendorBranchRepository vendorBranchRepository) {
         this.vendorBranchRepository = vendorBranchRepository;
     }
@@ -34,6 +35,11 @@ public class VendorBranch1Service {
     // Get Vendor Branch By ID
     public Optional<VendorBranch> getBranchById(Integer id) {
         return vendorBranchRepository.findById(id);
+    }
+
+    // Get Branches By Vendor ID
+    public List<VendorBranch> getBranchesByVendorId(Long vendorId) {
+        return vendorBranchRepository.findByVendor_VendorId(vendorId);
     }
 
     // Update Vendor Branch
