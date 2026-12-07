@@ -20,6 +20,9 @@ import com.digitalgoldvault.Repository.AddressesRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.digitalgoldvault.DTO.VirtualGoldDTO;
+import com.digitalgoldvault.DTO.PhysicalGoldDTO;
+import com.digitalgoldvault.Entity.PhysicalGoldTransaction;
+import com.digitalgoldvault.Repository.PhysicalGoldRepo;
 
 
 
@@ -133,9 +136,28 @@ public class UserService {
                 totalGold
         );
     }
+    @Autowired
+    private PhysicalGoldRepo physicalGoldRepo;
 
+    // Physical Gold User Details
+    @Transactional(readOnly = true)
+    public PhysicalGoldDTO getPhysicalGoldDetails(Integer id) {
 
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
+        BigDecimal totalGold = physicalGoldRepo.findByUser_UserId(id).stream()
+                .map(PhysicalGoldTransaction::getQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new PhysicalGoldDTO(
+                user.getUserId(),
+                user.getName(),
+                user.getEmail(),
+                user.getBalance(),
+                totalGold
+        );
+    }
 
 
 
