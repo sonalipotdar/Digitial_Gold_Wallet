@@ -65,12 +65,4 @@ public class VendorService {
         return vendorRepository.save(existingVendor);
     }
 
-    // Delete Vendor
-    public void deleteVendor(Integer id) {
-        if (!vendorRepository.existsById(id)) {
-            throw new RuntimeException("Vendor not found");
-        }
-
-        vendorRepository.deleteById(id);
-    }
 }

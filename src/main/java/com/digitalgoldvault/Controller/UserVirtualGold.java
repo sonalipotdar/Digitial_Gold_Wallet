@@ -10,6 +10,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import com.digitalgoldvault.DTO.VirtualGoldDTO;
+import org.springframework.web.bind.annotation.PathVariable;
+
 import java.util.List;
 
 @RestController
@@ -39,6 +42,7 @@ public class UserVirtualGold {
     // ADD USER
     @PostMapping("/users")
     public UserResponseDTO addUser(@RequestBody UserDTO dto) {
+
         return userService.addUser(dto);
     }
 
@@ -48,6 +52,14 @@ public class UserVirtualGold {
             @PathVariable Integer id,
             @RequestBody UserDTO dto) {
         return userService.updateUser(id, dto);
+    }
+
+
+    //Virtual Gold Details for a specific user
+    @GetMapping("/users/{id}")
+    public VirtualGoldDTO getUserDetails(@PathVariable Integer id)
+    {
+        return userService.getUserDetails(id);
     }
 
 }
