@@ -4,7 +4,9 @@ import java.util.List;
 
 import com.digitalgoldvault.DTO.UserResponseDTO;
 import com.digitalgoldvault.Entity.User;
+import com.digitalgoldvault.Entity.VirtualGoldHoldings;
 import com.digitalgoldvault.Repository.UserRepository;
+import com.digitalgoldvault.Repository.VirtualGoldRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +19,8 @@ import com.digitalgoldvault.Entity.Addresses;
 import com.digitalgoldvault.Repository.AddressesRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.digitalgoldvault.DTO.VirtualGoldDTO;
+
 
 
 @Service
@@ -27,6 +31,9 @@ public class UserService {
 
     @Autowired
     private AddressesRepository addressesRepository;
+
+    @Autowired
+    private VirtualGoldRepo virtualGoldRepo;
 
     // Fetch all users with only required fields
     public List<UserResponseDTO> getAllUsers() {
@@ -101,6 +108,32 @@ public class UserService {
         return new UserResponseDTO(saved.getUserId(), saved.getName(),
                 saved.getEmail(), saved.getBalance());
     }
+
+//-----------
+
+    public VirtualGoldDTO getUserDetails(Integer id) {
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        List<VirtualGoldHoldings> holdings =
+                virtualGoldRepo.findByUser_UserId(id);
+
+        BigDecimal totalGold = BigDecimal.ZERO;
+
+        for (VirtualGoldHoldings holding : holdings) {
+            totalGold = totalGold.add(holding.getQuantity());
+        }
+
+        return new VirtualGoldDTO(
+                user.getUserId(),
+                user.getName(),
+                user.getEmail(),
+                user.getBalance(),
+                totalGold
+        );
+    }
+
 
 
 
