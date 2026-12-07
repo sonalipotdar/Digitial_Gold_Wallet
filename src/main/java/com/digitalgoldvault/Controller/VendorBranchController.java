@@ -1,65 +1,78 @@
-
 package com.digitalgoldvault.Controller;
 
-import com.digitalgoldvault.DTO.*;
-import com.digitalgoldvault.Entity.Addresses;
-import com.digitalgoldvault.Entity.Vendor;
-import com.digitalgoldvault.Entity.VendorBranch;
-import com.digitalgoldvault.Service.VendorBranch1Service;
+import com.digitalgoldvault.DTO.VendorBranchDetailResponse;
+import com.digitalgoldvault.DTO.VendorBranchRequest;
+import com.digitalgoldvault.DTO.VendorBranchResponse;
+import com.digitalgoldvault.Service.VendorBranchService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/vendor-branches")
+@CrossOrigin(origins = "*")
 public class VendorBranchController {
 
+    private final VendorBranchService branchService;
 
-    private final VendorBranch1Service branchService;
-
-    public VendorBranchController(VendorBranch1Service branchService) {
+    public VendorBranchController(VendorBranchService branchService) {
         this.branchService = branchService;
     }
 
-    // Get all branches
+    // Get all branches with pagination and search
     @GetMapping
     public ResponseEntity<Page<VendorBranchResponse>> getAllBranches(
+
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
 
-        Page<VendorBranch> branches = branchService.getAllVendorBranches(PageRequest.of(page, size));
+            @RequestParam(defaultValue = "10") int size,
 
-        return ResponseEntity.ok(branches.map(this::toResponse));
+            @RequestParam(required = false) String search) {
+
+        PageRequest pageRequest = PageRequest.of(
+                Math.max(page, 0),
+                Math.max(size, 1),
+                Sort.by(Sort.Direction.ASC, "branchId")
+        );
+
+        return ResponseEntity.ok(
+                branchService.getAllVendorBranches(search, pageRequest)
+        );
     }
 
-    // View one branch
+    // View branch with transaction history
     @GetMapping("/{id}")
-    public ResponseEntity<VendorBranchResponse> viewBranch(
+    public ResponseEntity<VendorBranchDetailResponse> viewBranch(
             @PathVariable Integer id) {
-        return branchService.getBranchById(id)
-                .map(this::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+        return ResponseEntity.ok(
+                branchService.getBranchDetails(id)
+        );
     }
 
-    private VendorBranchResponse toResponse(VendorBranch branch) {
-        Vendor vendor = branch.getVendor();
-        Addresses address = branch.getAddress();
+    // Add new vendor branch
+    @PostMapping
+    public ResponseEntity<VendorBranchResponse> addBranch(
+            @Valid @RequestBody VendorBranchRequest request) {
 
-        return new VendorBranchResponse(
-                branch.getBranchId(),
-                vendor != null ? vendor.getVendorId() : null,
-                vendor != null ? vendor.getVendorName() : null,
-                address != null ? address.getId() : null,
-                address != null ? address.getStreet() : null,
-                address != null ? address.getCity() : null,
-                address != null ? address.getState() : null,
-                address != null ? address.getPostalCode() : null,
-                address != null ? address.getCountry() : null,
-                branch.getQuantity(),
-                branch.getCreatedAt()
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(branchService.addVendorBranch(request));
+    }
+
+    // Edit existing vendor branch
+    @PutMapping("/{id}")
+    public ResponseEntity<VendorBranchResponse> updateBranch(
+            @PathVariable Integer id,
+            @Valid @RequestBody VendorBranchRequest request) {
+
+        return ResponseEntity.ok(
+                branchService.updateVendorBranch(id, request)
         );
     }
 }
-    // Add new branch
