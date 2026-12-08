@@ -6,7 +6,7 @@ import com.digitalgoldvault.DTO.PaymentHistoryDTO.PaymentDetails;
 import com.digitalgoldvault.Entity.User;
 import com.digitalgoldvault.Repository.PaymentsRepository;
 import com.digitalgoldvault.Repository.UserRepository;
-
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,19 +14,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+@AllArgsConstructor
+
 @Service
 public class UserPayments {
 
     private final UserRepository userRepository;
     private final PaymentsRepository paymentsRepository;
-
-    public UserPayments(
-            UserRepository userRepository,
-            PaymentsRepository paymentsRepository
-    ) {
-        this.userRepository = userRepository;
-        this.paymentsRepository = paymentsRepository;
-    }
 
     @Transactional(readOnly = true)
     public PaymentHistoryDTO getUserPayments(Integer userId) {
