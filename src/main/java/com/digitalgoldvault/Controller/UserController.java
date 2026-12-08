@@ -31,10 +31,12 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    // Fetch the PhysicalGoldSavings User Details
     @GetMapping("/Users/{id}")
     public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
     }
+
     // Paginated users
     @GetMapping("/Users/page")
     public Page<UserResponseDTO> getUsersPage(
@@ -55,12 +57,5 @@ public class UserController {
     @PutMapping("/Users/{id}")
     public UserResponseDTO updateUser(@PathVariable Integer id, @RequestBody UserDTO dto) {
         return userService.updateUser(id, dto);
-    }
-
-    // DELETE user - record is NOT deleted, only a message is returned
-    @DeleteMapping("/Users/{id}")
-    public ResponseEntity<Map<String, String>> deleteUser(@PathVariable Integer id) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(Map.of("message", "You can't delete this record"));
     }
 }
