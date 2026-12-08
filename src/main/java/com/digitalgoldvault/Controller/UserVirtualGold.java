@@ -42,6 +42,7 @@ public class UserVirtualGold {
     // ADD USER
     @PostMapping("/users")
     public UserResponseDTO addUser(@RequestBody UserDTO dto) {
+
         return userService.addUser(dto);
     }
 
@@ -56,7 +57,8 @@ public class UserVirtualGold {
 
     //Virtual Gold Details for a specific user
     @GetMapping("/users/{id}")
-    public VirtualGoldDTO getUserDetails(@PathVariable Integer id) {
+    public VirtualGoldDTO getUserDetails(@PathVariable Integer id)
+    {
         return userService.getUserDetails(id);
     }
 
