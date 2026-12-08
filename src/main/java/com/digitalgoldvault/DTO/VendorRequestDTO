@@ -1,0 +1,33 @@
+package com.digitalgoldvault.DTO;
+
+public class VendorRequestDTO {
+}
+
+package com.digitalgoldvault.DTO;
+
+import lombok.*;
+
+        import java.math.BigDecimal;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class VendorRequestDTO {
+
+    private String vendorName;
+
+    private String description;
+
+    private String contactPersonName;
+
+    private String contactEmail;
+
+    private String contactPhone;
+
+    private String websiteUrl;
+
+    private BigDecimal totalGoldQuantity;
+
+    private BigDecimal currentGoldPrice;
+}
