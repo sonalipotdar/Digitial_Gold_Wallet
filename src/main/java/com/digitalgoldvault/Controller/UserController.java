@@ -1,5 +1,6 @@
 package com.digitalgoldvault.Controller;
 
+import com.digitalgoldvault.DTO.PhysicalGoldDTO;
 import com.digitalgoldvault.DTO.UserDTO;
 import com.digitalgoldvault.DTO.UserResponseDTO;
 import com.digitalgoldvault.Service.UserService;
@@ -8,12 +9,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/kavya")
@@ -26,6 +25,12 @@ public class UserController {
     @GetMapping("/Users")
     public List<UserResponseDTO> getAllUsers() {
         return userService.getAllUsers();
+    }
+
+    // Fetch physical gold details of one user
+    @GetMapping("/Users/{id}")
+    public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
+        return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
     }
 
     // Paginated users
@@ -48,12 +53,5 @@ public class UserController {
     @PutMapping("/Users/{id}")
     public UserResponseDTO updateUser(@PathVariable Integer id, @RequestBody UserDTO dto) {
         return userService.updateUser(id, dto);
-    }
-
-    // DELETE user - record is NOT deleted, only a message is returned
-    @DeleteMapping("/Users/{id}")
-    public ResponseEntity<Map<String, String>> deleteUser(@PathVariable Integer id) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(Map.of("message", "You can't delete this record"));
     }
 }

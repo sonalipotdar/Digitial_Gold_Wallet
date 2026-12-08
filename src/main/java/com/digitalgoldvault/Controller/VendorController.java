@@ -1,8 +1,9 @@
 
 package com.digitalgoldvault.Controller;
 
+import com.digitalgoldvault.DTO.VendorDetailsDTO;
 import com.digitalgoldvault.Entity.Vendor;
-import com.digitalgoldvault.Repository.VendorRepository;
+import com.digitalgoldvault.Service.VendorService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,62 +15,94 @@ import java.util.List;
 @RequestMapping("/sonali")
 public class VendorController {
 
-    private final VendorRepository vendorRepository;
+    private final VendorService vendorService;
 
-    public VendorController(VendorRepository vendorRepository) {
-        this.vendorRepository = vendorRepository;
+    public VendorController(
+            VendorService vendorService
+    ) {
+
+        this.vendorService = vendorService;
     }
 
-    // 1. Add Vendor
+
+    // ==========================================
+    // ADD VENDOR
+    // ==========================================
+
     @PostMapping
-    public ResponseEntity<?> addVendor(@RequestBody Vendor vendor) {
+    public ResponseEntity<Vendor> addVendor(
+            @RequestBody Vendor vendor
+    ) {
 
-        if (vendor.getContactEmail() != null &&
-                vendorRepository.existsByContactEmail(vendor.getContactEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Vendor email already exists");
-        }
+        Vendor savedVendor =
+                vendorService.addVendor(vendor);
 
-        Vendor savedVendor = vendorRepository.save(vendor);
+        return ResponseEntity
 
-        return ResponseEntity.status(HttpStatus.CREATED)
+                .status(HttpStatus.CREATED)
+
                 .body(savedVendor);
     }
 
-    // 2. Get All Vendors
+
+    // ==========================================
+    // GET ALL VENDORS
+    // ==========================================
+
     @GetMapping("/vendors")
     public ResponseEntity<List<Vendor>> getAllVendors() {
 
-        return ResponseEntity.ok(vendorRepository.findAll());
+        return ResponseEntity.ok(
+
+                vendorService.getAllVendors()
+
+        );
     }
 
 
+    // ==========================================
+    // UPDATE VENDOR
+    // ==========================================
 
-    // 4. Update Vendor
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateVendor(
-            @PathVariable Integer id,
-            @RequestBody Vendor vendor) {
+    public ResponseEntity<Vendor> updateVendor(
 
-        return vendorRepository.findById(id)
-                .map(existingVendor -> {
+            @PathVariable("id") Integer id,
 
-                    existingVendor.setVendorName(vendor.getVendorName());
-                    existingVendor.setDescription(vendor.getDescription());
-                    existingVendor.setContactPersonName(vendor.getContactPersonName());
-                    existingVendor.setContactEmail(vendor.getContactEmail());
-                    existingVendor.setContactPhone(vendor.getContactPhone());
-                    existingVendor.setWebsiteUrl(vendor.getWebsiteUrl());
-                    existingVendor.setTotalGoldQuantity(vendor.getTotalGoldQuantity());
-                    existingVendor.setCurrentGoldPrice(vendor.getCurrentGoldPrice());
+            @RequestBody Vendor vendor
 
-                    Vendor updatedVendor =
-                            vendorRepository.save(existingVendor);
+    ) {
 
-                    return ResponseEntity.ok(updatedVendor);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+
+                vendorService.updateVendor(
+                        id,
+                        vendor
+                )
+
+        );
     }
 
+
+    // ==========================================
+    // GET VENDOR BRANCH DETAILS
+    // ==========================================
+
+    @GetMapping("/{vendorId}/branches")
+    public ResponseEntity<VendorDetailsDTO>
+    getVendorDetails(
+
+            @PathVariable("vendorId") Integer vendorId
+
+    ) {
+
+        return ResponseEntity.ok(
+
+                vendorService.getVendorDetails(
+                        vendorId
+                )
+
+        );
+    }
 
 }

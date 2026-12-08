@@ -6,6 +6,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 @Repository
 public interface VendorBranchRepository
         extends JpaRepository<VendorBranch, Integer> {
@@ -16,5 +18,9 @@ public interface VendorBranchRepository
             String city,
             String state,
             Pageable pageable
+    );
+
+    List<VendorBranch> findByVendor_VendorId(
+            Integer vendorId
     );
 }
