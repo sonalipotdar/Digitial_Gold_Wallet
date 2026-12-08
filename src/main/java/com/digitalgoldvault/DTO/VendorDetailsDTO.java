@@ -7,6 +7,8 @@ public record VendorDetailsDTO(
         Integer vendorId,
         String vendorName,
         String contactEmail,
+        String description,
+        String websiteUrl,
         List<VendorBranchResponse> branches
 
 ) {

@@ -167,10 +167,7 @@ public class VendorService {
             Integer vendorId
     ) {
 
-        // Fetch selected vendor
-
         Vendor vendor = vendorRepository.findById(vendorId)
-
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
@@ -178,15 +175,10 @@ public class VendorService {
                         )
                 );
 
-        // Reuse existing VendorBranchService
-
         List<VendorBranchResponse> branches =
-
                 vendorBranchService.getBranchesByVendor(
                         vendorId
                 );
-
-        // Return vendor and branch details
 
         return new VendorDetailsDTO(
 
@@ -195,6 +187,10 @@ public class VendorService {
                 vendor.getVendorName(),
 
                 vendor.getContactEmail(),
+
+                vendor.getDescription(),
+
+                vendor.getWebsiteUrl(),
 
                 branches
 
