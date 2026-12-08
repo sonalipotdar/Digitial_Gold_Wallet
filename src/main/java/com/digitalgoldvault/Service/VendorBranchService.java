@@ -199,4 +199,15 @@ public class VendorBranchService {
                 transaction.getCreatedAt()
         );
     }
+    @Transactional(readOnly = true)
+    public List<VendorBranchResponse> getBranchesByVendor(
+            Integer vendorId
+    ) {
+
+        return vendorBranchRepository
+                .findByVendor_VendorId(vendorId)
+                .stream()
+                .map(this::toBranchResponse)
+                .toList();
+    }
 }
