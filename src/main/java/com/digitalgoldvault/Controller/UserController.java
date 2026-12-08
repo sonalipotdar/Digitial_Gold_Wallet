@@ -1,5 +1,6 @@
 package com.digitalgoldvault.Controller;
 
+import com.digitalgoldvault.DTO.PhysicalGoldDTO;
 import com.digitalgoldvault.DTO.UserDTO;
 import com.digitalgoldvault.DTO.UserResponseDTO;
 import com.digitalgoldvault.Service.UserService;
@@ -8,15 +9,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.digitalgoldvault.DTO.PhysicalGoldDTO;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/kavya")
@@ -31,7 +27,7 @@ public class UserController {
         return userService.getAllUsers();
     }
 
-    // Fetch the PhysicalGoldSavings User Details
+    // Fetch physical gold details of one user
     @GetMapping("/Users/{id}")
     public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
