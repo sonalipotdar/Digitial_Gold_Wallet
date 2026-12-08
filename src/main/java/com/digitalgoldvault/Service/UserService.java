@@ -3,17 +3,17 @@ package com.digitalgoldvault.Service;
 
 import com.digitalgoldvault.DTO.UserResponseDTO;
 import com.digitalgoldvault.DTO.UserDTO;
-import com.digitalgoldvault.DTO.VirtualGoldDTO;
+
 import com.digitalgoldvault.DTO.PhysicalGoldDTO;
 
 import com.digitalgoldvault.Entity.User;
 import com.digitalgoldvault.Entity.Addresses;
-import com.digitalgoldvault.Entity.VirtualGoldHoldings;
+
 import com.digitalgoldvault.Entity.PhysicalGoldTransaction;
 
 import com.digitalgoldvault.Repository.UserRepository;
 import com.digitalgoldvault.Repository.AddressesRepository;
-import com.digitalgoldvault.Repository.VirtualGoldRepo;
+
 import com.digitalgoldvault.Repository.PhysicalGoldRepo;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +40,7 @@ public class UserService {
     @Autowired
     private AddressesRepository addressesRepository;
 
-    @Autowired
-    private VirtualGoldRepo virtualGoldRepo;
+
 
     @Autowired
     private PhysicalGoldRepo physicalGoldRepo;
@@ -200,46 +199,8 @@ public class UserService {
     }
 
 
-    // ==========================================
-    // SRISHTI - VIRTUAL GOLD DETAILS
-    // ==========================================
 
-    public VirtualGoldDTO getUserDetails(Integer id) {
 
-        User user = userRepository.findById(id)
-
-                .orElseThrow(() ->
-                        new RuntimeException("User not found")
-                );
-
-        List<VirtualGoldHoldings> holdings =
-
-                virtualGoldRepo.findByUser_UserId(id);
-
-        BigDecimal totalGold = BigDecimal.ZERO;
-
-        for (VirtualGoldHoldings holding : holdings) {
-
-            totalGold = totalGold.add(
-                    holding.getQuantity()
-            );
-
-        }
-
-        return new VirtualGoldDTO(
-
-                user.getUserId(),
-
-                user.getName(),
-
-                user.getEmail(),
-
-                user.getBalance(),
-
-                totalGold
-
-        );
-    }
 
 
     // ==========================================
