@@ -1,8 +1,11 @@
+
 package com.digitalgoldvault.Service;
 
 import com.digitalgoldvault.DTO.*;
 import com.digitalgoldvault.Entity.*;
 import com.digitalgoldvault.Repository.*;
+
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class VendorBranchService {
 
     private final VendorBranchRepository vendorBranchRepository;
@@ -22,41 +26,22 @@ public class VendorBranchService {
     private final AddressesRepository addressesRepository;
     private final TransactionHistoryRepository transactionHistoryRepository;
 
-    public VendorBranchService(
-            VendorBranchRepository vendorBranchRepository,
-            VendorRepository vendorRepository,
-            AddressesRepository addressesRepository,
-            TransactionHistoryRepository transactionHistoryRepository) {
-
-        this.vendorBranchRepository = vendorBranchRepository;
-        this.vendorRepository = vendorRepository;
-        this.addressesRepository = addressesRepository;
-        this.transactionHistoryRepository = transactionHistoryRepository;
-    }
-
-    // Add a new vendor branch
+    // Add new vendor branch
     @Transactional
     public VendorBranchResponse addVendorBranch(VendorBranchRequest request) {
 
-        // Find existing vendor or create a new one
         Vendor vendor = findOrCreateVendor(request.getVendorName());
-
-        // Create and save new address
         Addresses address = createAddress(request);
 
-        // Create vendor branch
         VendorBranch branch = new VendorBranch();
-
         branch.setVendor(vendor);
         branch.setAddress(address);
         branch.setQuantity(request.getQuantity());
 
-        VendorBranch savedBranch = vendorBranchRepository.save(branch);
-
-        return toBranchResponse(savedBranch);
+        return toBranchResponse(vendorBranchRepository.save(branch));
     }
 
-    // Get all vendor branches with search and pagination
+    // Get all branches with pagination and search
     @Transactional(readOnly = true)
     public Page<VendorBranchResponse> getAllVendorBranches(
             String search, Pageable pageable) {
@@ -64,11 +49,8 @@ public class VendorBranchService {
         Page<VendorBranch> branches;
 
         if (search == null || search.trim().isEmpty()) {
-
             branches = vendorBranchRepository.findAll(pageable);
-
         } else {
-
             String value = search.trim();
 
             branches = vendorBranchRepository
@@ -79,17 +61,14 @@ public class VendorBranchService {
         return branches.map(this::toBranchResponse);
     }
 
-    // View one branch with its transaction history
+    // View branch with transaction history
     @Transactional(readOnly = true)
     public VendorBranchDetailResponse getBranchDetails(Integer id) {
 
         VendorBranch branch = vendorBranchRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Vendor branch not found"
-                ));
+                        HttpStatus.NOT_FOUND, "Vendor branch not found"));
 
-        // Find transactions using branch ID
         List<TransactionHistoryResponse> transactions =
                 transactionHistoryRepository
                         .findByBranch_BranchIdOrderByCreatedAtDesc(id)
@@ -98,57 +77,45 @@ public class VendorBranchService {
                         .toList();
 
         return new VendorBranchDetailResponse(
-                toBranchResponse(branch),
-                transactions
-        );
+                toBranchResponse(branch), transactions);
     }
 
-    // Edit an existing vendor branch
+    // Update existing branch
     @Transactional
     public VendorBranchResponse updateVendorBranch(
             Integer id, VendorBranchRequest request) {
 
         VendorBranch branch = vendorBranchRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Vendor branch not found"
-                ));
+                        HttpStatus.NOT_FOUND, "Vendor branch not found"));
 
-        // Find existing vendor or create a new one
-        Vendor vendor = findOrCreateVendor(request.getVendorName());
-
-        // Save the updated address
-        Addresses address = createAddress(request);
-
-        branch.setVendor(vendor);
-        branch.setAddress(address);
+        branch.setVendor(findOrCreateVendor(request.getVendorName()));
+        branch.setAddress(createAddress(request));
         branch.setQuantity(request.getQuantity());
 
-        VendorBranch updatedBranch = vendorBranchRepository.save(branch);
-
-        return toBranchResponse(updatedBranch);
+        return toBranchResponse(vendorBranchRepository.save(branch));
     }
 
     // Find existing vendor or create new vendor
     private Vendor findOrCreateVendor(String vendorName) {
 
-        return vendorRepository
+        Vendor vendor = vendorRepository
                 .findFirstByVendorNameIgnoreCase(vendorName.trim())
-                .orElseGet(() -> {
+                .orElse(null);
 
-                    Vendor newVendor = new Vendor();
+        if (vendor == null) {
+            vendor = new Vendor();
+            vendor.setVendorName(vendorName.trim());
+            vendor.setTotalGoldQuantity(BigDecimal.ZERO);
+            vendor.setCurrentGoldPrice(new BigDecimal("5700.00"));
 
-                    newVendor.setVendorName(vendorName.trim());
-                    newVendor.setTotalGoldQuantity(BigDecimal.ZERO);
-                    newVendor.setCurrentGoldPrice(
-                            new BigDecimal("5700.00")
-                    );
+            vendor = vendorRepository.save(vendor);
+        }
 
-                    return vendorRepository.save(newVendor);
-                });
+        return vendor;
     }
 
-    // Create and save address
+    // Create address
     private Addresses createAddress(VendorBranchRequest request) {
 
         Addresses address = new Addresses();
@@ -162,7 +129,7 @@ public class VendorBranchService {
         return addressesRepository.save(address);
     }
 
-    // Convert branch entity into response DTO
+    // Convert branch entity into response
     private VendorBranchResponse toBranchResponse(VendorBranch branch) {
 
         Vendor vendor = branch.getVendor();
@@ -181,17 +148,14 @@ public class VendorBranchService {
         );
     }
 
-    // Convert transaction entity into response DTO
+    // Convert transaction into response
     private TransactionHistoryResponse toTransactionResponse(
             TransactionHistory transaction) {
 
         return new TransactionHistoryResponse(
                 transaction.getTransactionId(),
-
                 transaction.getUser() != null
-                        ? transaction.getUser().getUserId()
-                        : null,
-
+                        ? transaction.getUser().getUserId() : null,
                 transaction.getTransactionType(),
                 transaction.getTransactionStatus(),
                 transaction.getQuantity(),
