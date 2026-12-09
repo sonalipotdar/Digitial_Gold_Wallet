@@ -12,11 +12,8 @@ import java.util.List;
 public record PaymentHistoryDTO(
 
         Integer userId,
-
         String name,
-
         String email,
-
         List<PaymentDetails> payments
 
 ) {
@@ -24,14 +21,10 @@ public record PaymentHistoryDTO(
     public record PaymentDetails(
 
             BigDecimal amount,
-
             PaymentStatus paymentStatus,
-
             TransactionType transactionType,
-
             PaymentMethod paymentMethod,
-
-            LocalDateTime CreatedAt
+            LocalDateTime createdAt
 
     ) {
     }

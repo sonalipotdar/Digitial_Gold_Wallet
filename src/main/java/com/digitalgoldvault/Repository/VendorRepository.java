@@ -1,19 +1,34 @@
 package com.digitalgoldvault.Repository;
 
 import com.digitalgoldvault.Entity.Vendor;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
 
-public interface VendorRepository extends JpaRepository<Vendor, Integer> {
+public interface VendorRepository
+        extends JpaRepository<Vendor, Integer> {
 
     boolean existsByContactEmail(String contactEmail);
 
-    boolean existsByContactEmailIgnoreCaseAndVendorIdNot(
-            String email, Integer vendorId);
+    Optional<Vendor> findFirstByVendorNameIgnoreCase(
+            String vendorName
+    );
 
-    boolean existsByContactEmailIgnoreCase(String email);
+    // SERVER-SIDE SEARCH WITH PAGINATION
 
-    // Find existing vendor by name
-    Optional<Vendor> findFirstByVendorNameIgnoreCase(String vendorName);
+    Page<Vendor>
+    findByVendorIdOrVendorNameContainingIgnoreCaseOrContactPersonNameContainingIgnoreCaseOrContactEmailContainingIgnoreCaseOrContactPhoneContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrWebsiteUrlContainingIgnoreCase(
+            Integer vendorId,
+            String vendorName,
+            String contactPersonName,
+            String contactEmail,
+            String contactPhone,
+            String description,
+            String websiteUrl,
+            Pageable pageable
+    );
+
 }
