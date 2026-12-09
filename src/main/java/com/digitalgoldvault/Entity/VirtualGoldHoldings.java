@@ -36,14 +36,5 @@ public class VirtualGoldHoldings {
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-
-
-    public VirtualGoldHoldings(User user, VendorBranch vendorBranch,
-                              BigDecimal quantity) {
-        this.user = user;
-        this.vendorBranch = vendorBranch;
-        this.quantity = quantity;
-    }
-
 }
 

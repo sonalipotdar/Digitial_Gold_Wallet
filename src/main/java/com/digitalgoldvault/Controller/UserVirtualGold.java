@@ -36,11 +36,27 @@ public class UserVirtualGold {
     // Paginated users
     @GetMapping("/users/page")
     public Page<UserResponseDTO> getUsersPage(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("userId").ascending());
-        return userService.getUsersPage(pageable);
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size,
+
+            @RequestParam(name = "search", defaultValue = "")
+            String search
+    ) {
+
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 100),
+                Sort.by("userId").ascending()
+        );
+
+        return userService.getUsersPage(
+                search,
+                pageable
+        );
     }
 
 

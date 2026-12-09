@@ -1,20 +1,14 @@
-
 package com.digitalgoldvault.Controller;
 
 import com.digitalgoldvault.DTO.PhysicalGoldDTO;
 import com.digitalgoldvault.DTO.UserDTO;
 import com.digitalgoldvault.DTO.UserResponseDTO;
-
 import com.digitalgoldvault.Service.UserService;
-import com.digitalgoldvault.Service.PhysicalGoldService;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,94 +21,53 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @Autowired
-    private PhysicalGoldService physicalGoldService;
-
-
-    // ==========================================
-    // FETCH ALL USERS
-    // ==========================================
-
+    // Fetch all users
     @GetMapping("/Users")
     public List<UserResponseDTO> getAllUsers() {
-
         return userService.getAllUsers();
     }
 
-
-    // ==========================================
-    // FETCH PHYSICAL GOLD DETAILS
-    // ==========================================
-
-    @GetMapping("/Users/{id}/physical-gold")
-    public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(
-            @PathVariable Integer id
-    ) {
-
-        return ResponseEntity.ok(
-                physicalGoldService.getPhysicalGoldDetails(id)
-        );
+    // Fetch physical gold details of one user
+    @GetMapping("/Users/{id}")
+    public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
+        return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
     }
 
-
-    // ==========================================
-    // PAGINATION + SEARCH
-    // ==========================================
-
+    // Paginated users
     @GetMapping("/Users/page")
     public Page<UserResponseDTO> getUsersPage(
 
-            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "0")
+            int page,
 
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "10")
+            int size,
 
-            @RequestParam(required = false) String search
-
+            @RequestParam(name = "search", defaultValue = "")
+            String search
     ) {
-
-        // Limit page size
-
-        int safeSize = Math.min(
-                Math.max(size, 1),
-                100
-        );
-
 
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0),
-                safeSize,
+                Math.min(Math.max(size, 1), 100),
                 Sort.by("userId").ascending()
         );
 
-
-        return userService.getUsersPage(search, pageable);
+        return userService.getUsersPage(
+                search,
+                pageable
+        );
     }
 
-
-    // ==========================================
-    // ADD USER
-    // ==========================================
-
+    // ADD user
     @PostMapping("/Users")
-    public UserResponseDTO addUser(
-            @RequestBody UserDTO dto
-    ) {
-
+    public UserResponseDTO addUser(@RequestBody UserDTO dto) {
         return userService.addUser(dto);
     }
 
-
-    // ==========================================
-    // UPDATE USER
-    // ==========================================
-
+    // EDIT user
     @PutMapping("/Users/{id}")
-    public UserResponseDTO updateUser(
-            @PathVariable Integer id,
-            @RequestBody UserDTO dto
-    ) {
-
+    public UserResponseDTO updateUser(@PathVariable Integer id, @RequestBody UserDTO dto) {
         return userService.updateUser(id, dto);
     }
-
 }
