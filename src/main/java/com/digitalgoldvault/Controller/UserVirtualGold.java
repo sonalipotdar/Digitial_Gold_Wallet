@@ -10,6 +10,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import com.digitalgoldvault.Service.VirtualGoldService;
+
 import com.digitalgoldvault.DTO.VirtualGoldDTO;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -21,6 +23,9 @@ public class UserVirtualGold {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private VirtualGoldService virtualGoldService;
 
 
     @GetMapping("/users")
@@ -73,9 +78,8 @@ public class UserVirtualGold {
 
     //Virtual Gold Details for a specific user
     @GetMapping("/users/{id}")
-    public VirtualGoldDTO getUserDetails(@PathVariable Integer id)
-    {
-        return userService.getUserDetails(id);
+    public VirtualGoldDTO getUserDetails(@PathVariable Integer id) {
+        return virtualGoldService.getUserDetails(id);
     }
 
 }
