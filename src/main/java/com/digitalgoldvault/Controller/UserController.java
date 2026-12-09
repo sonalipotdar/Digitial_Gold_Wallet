@@ -28,19 +28,28 @@ public class UserController {
     }
 
     // Fetch physical gold details of one user
-    @GetMapping("/Users/{id}")
+    @GetMapping("/Users/{id}/physical-gold")
     public ResponseEntity<PhysicalGoldDTO> getPhysicalGoldDetails(@PathVariable Integer id) {
         return ResponseEntity.ok(userService.getPhysicalGoldDetails(id));
     }
 
-    // Paginated users
+    // Paginated users with optional search (name or email)
     @GetMapping("/Users/page")
     public Page<UserResponseDTO> getUsersPage(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("userId").ascending());
-        return userService.getUsersPage(pageable);
+        // Limit page size so one request can't load the whole table
+        int safeSize = Math.min(Math.max(size, 1), 100);
+
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                safeSize,
+                Sort.by("userId").ascending()
+        );
+
+        return userService.getUsersPage(search, pageable);
     }
 
     // ADD user
