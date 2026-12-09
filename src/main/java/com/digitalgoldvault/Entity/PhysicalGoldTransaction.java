@@ -1,6 +1,7 @@
 package com.digitalgoldvault.Entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "physical_gold_transactions")
 @NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 public class PhysicalGoldTransaction {
@@ -41,14 +43,6 @@ public class PhysicalGoldTransaction {
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-
-    public PhysicalGoldTransaction(User user, VendorBranch vendorBranch,
-                                   BigDecimal quantity, Addresses deliveryAddress) {
-        this.user = user;
-        this.vendorBranch = vendorBranch;
-        this.quantity = quantity;
-        this.deliveryAddress = deliveryAddress;
-    }
 
 }
 

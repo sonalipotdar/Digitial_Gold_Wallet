@@ -1,22 +1,20 @@
 package com.digitalgoldvault.Service;
 
 import com.digitalgoldvault.DTO.UserResponseDTO;
-import com.digitalgoldvault.DTO.AddressRequestDTO;
 import com.digitalgoldvault.DTO.UserDTO;
-import com.digitalgoldvault.DTO.VirtualGoldDTO;
+import com.digitalgoldvault.DTO.AddressRequestDTO;
 import com.digitalgoldvault.DTO.PhysicalGoldDTO;
 
 import com.digitalgoldvault.Entity.User;
 import com.digitalgoldvault.Entity.Addresses;
-import com.digitalgoldvault.Entity.VirtualGoldHoldings;
 import com.digitalgoldvault.Entity.PhysicalGoldTransaction;
 
 import com.digitalgoldvault.Repository.UserRepository;
 import com.digitalgoldvault.Repository.AddressesRepository;
-import com.digitalgoldvault.Repository.VirtualGoldRepo;
 import com.digitalgoldvault.Repository.PhysicalGoldRepo;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,26 +24,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Comparator;
 import java.util.Objects;
-import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private AddressesRepository addressesRepository;
-
-    @Autowired
-    private VirtualGoldRepo virtualGoldRepo;
-
-    @Autowired
-    private PhysicalGoldRepo physicalGoldRepo;
+    private final UserRepository userRepository;
+    private final AddressesRepository addressesRepository;
+    private final PhysicalGoldRepo physicalGoldRepo;
 
 
     // ==========================================
@@ -70,15 +61,21 @@ public class UserService {
 
 
     // ==========================================
-    // PAGINATION
+    // PAGINATION WITHOUT SEARCH
     // ==========================================
 
     @Transactional(readOnly = true)
-    public Page<UserResponseDTO> getUsersPage(Pageable pageable) {
+    public Page<UserResponseDTO> getUsersPage(
+            Pageable pageable
+    ) {
 
         return getUsersPage("", pageable);
     }
 
+
+    // ==========================================
+    // PAGINATION WITH SERVER-SIDE SEARCH
+    // ==========================================
 
     @Transactional(readOnly = true)
     public Page<UserResponseDTO> getUsersPage(
@@ -115,20 +112,21 @@ public class UserService {
 
 
     // ==========================================
-    // FETCH USER ADDRESSES
+    // LOAD ADDRESSES FOR USERS
     // ==========================================
 
     private Map<Integer, Addresses> loadAddresses(
             List<User> users
     ) {
 
-        List<Integer> ids = users.stream()
+        List<Integer> addressIds = users.stream()
                 .map(User::getAddressId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
 
-        return addressesRepository.findAllById(ids)
+        return addressesRepository
+                .findAllById(addressIds)
                 .stream()
                 .collect(Collectors.toMap(
                         Addresses::getId,
@@ -138,7 +136,7 @@ public class UserService {
 
 
     // ==========================================
-    // CONVERT USER TO RESPONSE DTO
+    // CONVERT USER ENTITY INTO RESPONSE DTO
     // ==========================================
 
     private UserResponseDTO toResponse(
@@ -168,16 +166,29 @@ public class UserService {
     @Transactional
     public UserResponseDTO addUser(UserDTO dto) {
 
+        // Validate user details
+
+        validateUser(dto);
+
+        // Create and save address
+
+        Addresses address = buildAddress(dto.address());
+
         Addresses savedAddress =
-                addressesRepository.save(
-                        buildAddress(dto.address())
-                );
+                addressesRepository.save(address);
+
+        // Create user
 
         User user = new User();
 
-        user.setName(dto.name());
-        user.setEmail(dto.email());
+        user.setName(dto.name().trim());
+
+        user.setEmail(dto.email().trim());
+
         user.setAddressId(savedAddress.getId());
+
+        // Initial wallet balance
+
         user.setBalance(BigDecimal.ZERO);
 
         User savedUser = userRepository.save(user);
@@ -196,6 +207,8 @@ public class UserService {
             UserDTO dto
     ) {
 
+        validateUser(dto);
+
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -204,47 +217,113 @@ public class UserService {
                         )
                 );
 
-        // Update user details
+        // Update user information
 
-        user.setName(dto.name());
-        user.setEmail(dto.email());
+        user.setName(dto.name().trim());
 
-        if (dto.balance() != null) {
-            user.setBalance(dto.balance());
-        }
+        user.setEmail(dto.email().trim());
+
+
+        // Wallet balance is not editable.
+        // Balance must be updated through
+        // authorized financial transactions.
+
 
         // Fetch existing address
 
-        Addresses address =
+        Addresses existingAddress =
                 user.getAddressId() == null
                         ? null
                         : addressesRepository
                         .findById(user.getAddressId())
                         .orElse(null);
 
+
         // Update address if provided
 
         if (dto.address() != null) {
 
-            Addresses requested =
+            Addresses newAddress =
                     buildAddress(dto.address());
 
-            // Create a new address only when changed.
-            // Preserve historical delivery addresses.
 
-            if (!sameAddress(address, requested)) {
+            // Create a new address only when changed
 
-                address = addressesRepository.save(
-                        requested
-                );
+            if (!sameAddress(existingAddress, newAddress)) {
 
-                user.setAddressId(address.getId());
+                existingAddress =
+                        addressesRepository.save(newAddress);
+
+                user.setAddressId(existingAddress.getId());
             }
         }
 
-        User updatedUser = userRepository.save(user);
 
-        return toResponse(updatedUser, address);
+        // Save updated user
+
+        User savedUser = userRepository.save(user);
+
+        return toResponse(savedUser, existingAddress);
+    }
+
+
+    // ==========================================
+    // VALIDATE USER DETAILS
+    // ==========================================
+
+    private void validateUser(UserDTO dto) {
+
+        if (dto == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "User details are required"
+            );
+        }
+
+        if (dto.name() == null ||
+                dto.name().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Name is required"
+            );
+        }
+
+        if (dto.name().trim().length() > 100) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Name must not exceed 100 characters"
+            );
+        }
+
+        if (dto.email() == null ||
+                dto.email().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email is required"
+            );
+        }
+
+        if (dto.email().trim().length() > 100) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Email must not exceed 100 characters"
+            );
+        }
+
+        if (!dto.email().trim().matches(
+                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        )) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid email address"
+            );
+        }
     }
 
 
@@ -268,31 +347,41 @@ public class UserService {
 
         address.setStreet(
                 requiredAddressValue(
-                        dto.getStreet(), "Street", 255
+                        dto.getStreet(),
+                        "Street",
+                        255
                 )
         );
 
         address.setCity(
                 requiredAddressValue(
-                        dto.getCity(), "City", 200
+                        dto.getCity(),
+                        "City",
+                        200
                 )
         );
 
         address.setState(
                 requiredAddressValue(
-                        dto.getState(), "State", 200
+                        dto.getState(),
+                        "State",
+                        200
                 )
         );
 
         address.setPostalCode(
                 requiredAddressValue(
-                        dto.getPostalCode(), "Postal code", 20
+                        dto.getPostalCode(),
+                        "Postal code",
+                        20
                 )
         );
 
         address.setCountry(
                 requiredAddressValue(
-                        dto.getCountry(), "Country", 100
+                        dto.getCountry(),
+                        "Country",
+                        100
                 )
         );
 
@@ -301,7 +390,7 @@ public class UserService {
 
 
     // ==========================================
-    // VALIDATE ADDRESS
+    // VALIDATE ADDRESS FIELDS
     // ==========================================
 
     private String requiredAddressValue(
@@ -334,74 +423,39 @@ public class UserService {
 
 
     // ==========================================
-    // COMPARE OLD AND NEW ADDRESS
+    // COMPARE EXISTING AND UPDATED ADDRESS
     // ==========================================
 
     private boolean sameAddress(
             Addresses existing,
-            Addresses requested
+            Addresses updated
     ) {
 
         return existing != null
 
                 && Objects.equals(
                 existing.getStreet(),
-                requested.getStreet()
+                updated.getStreet()
         )
 
                 && Objects.equals(
                 existing.getCity(),
-                requested.getCity()
+                updated.getCity()
         )
 
                 && Objects.equals(
                 existing.getState(),
-                requested.getState()
+                updated.getState()
         )
 
                 && Objects.equals(
                 existing.getPostalCode(),
-                requested.getPostalCode()
+                updated.getPostalCode()
         )
 
                 && Objects.equals(
                 existing.getCountry(),
-                requested.getCountry()
-        );
-    }
-
-
-    // ==========================================
-    // SRISHTI - VIRTUAL GOLD DETAILS
-    // ==========================================
-
-    public VirtualGoldDTO getUserDetails(
-            Integer id
-    ) {
-
-        User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found")
-                );
-
-        List<VirtualGoldHoldings> holdings =
-                virtualGoldRepo.findByUser_UserId(id);
-
-        BigDecimal totalGold = BigDecimal.ZERO;
-
-        for (VirtualGoldHoldings holding : holdings) {
-
-            totalGold = totalGold.add(
-                    holding.getQuantity()
-            );
-        }
-
-        return new VirtualGoldDTO(
-                user.getUserId(),
-                user.getName(),
-                user.getEmail(),
-                user.getBalance(),
-                totalGold
+                updated.getCountry()
         );
     }
 
@@ -415,6 +469,8 @@ public class UserService {
             Integer id
     ) {
 
+        // Find selected user
+
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -423,8 +479,14 @@ public class UserService {
                         )
                 );
 
+
+        // Fetch physical gold transactions
+
         List<PhysicalGoldTransaction> transactions =
                 physicalGoldRepo.findByUser_UserId(id);
+
+
+        // Calculate total physical gold quantity
 
         BigDecimal totalGold = transactions.stream()
                 .map(PhysicalGoldTransaction::getQuantity)
@@ -434,8 +496,13 @@ public class UserService {
                         BigDecimal::add
                 );
 
+
+        // Convert transactions into DTOs
+
         List<PhysicalGoldDTO.TransactionDetails> details =
                 transactions.stream()
+
+                        // Latest transaction first
 
                         .sorted(Comparator.comparing(
                                 PhysicalGoldTransaction::getCreatedAt,
@@ -446,6 +513,8 @@ public class UserService {
 
                         .map(transaction -> {
 
+                            // Fetch vendor branch
+
                             var branch =
                                     transaction.getVendorBranch();
 
@@ -454,10 +523,14 @@ public class UserService {
                             String branchName =
                                     "Branch unavailable";
 
+
                             if (branch != null) {
 
                                 branchId =
                                         branch.getBranchId();
+
+
+                                // Fetch vendor name
 
                                 if (branch.getVendor() != null) {
 
@@ -470,36 +543,59 @@ public class UserService {
                                     branchName = "Vendor branch";
                                 }
 
+
+                                // Include branch city
+
                                 if (
                                         branch.getAddress() != null &&
                                                 branch.getAddress().getCity() != null
                                 ) {
 
                                     branchName += " - " +
-                                            branch.getAddress().getCity();
+
+                                            branch.getAddress()
+                                                    .getCity();
                                 }
                             }
 
+
+                            // Create transaction DTO
+
                             return new PhysicalGoldDTO.TransactionDetails(
+
                                     transaction.getTransactionId(),
+
                                     branchId,
+
                                     branchName,
+
                                     transaction.getQuantity(),
+
                                     formatDeliveryAddress(
                                             transaction.getDeliveryAddress()
                                     ),
+
                                     transaction.getCreatedAt()
                             );
                         })
 
                         .toList();
 
+
+        // Return user and physical gold details
+
         return new PhysicalGoldDTO(
+
                 user.getUserId(),
+
                 user.getName(),
+
                 user.getEmail(),
+
                 user.getBalance(),
+
                 totalGold,
+
                 details
         );
     }
@@ -514,22 +610,32 @@ public class UserService {
     ) {
 
         if (address == null) {
+
             return "Address unavailable";
         }
 
         String result = Stream.of(
+
                         address.getStreet(),
+
                         address.getCity(),
+
                         address.getState(),
+
                         address.getPostalCode(),
+
                         address.getCountry()
                 )
+
                 .filter(Objects::nonNull)
+
                 .filter(value -> !value.isBlank())
+
                 .collect(Collectors.joining(", "));
 
         return result.isBlank()
                 ? "Address unavailable"
                 : result;
     }
+
 }

@@ -13,13 +13,6 @@ public interface VendorRepository
 
     boolean existsByContactEmail(String contactEmail);
 
-    boolean existsByContactEmailIgnoreCaseAndVendorIdNot(
-            String email,
-            Integer vendorId
-    );
-
-    boolean existsByContactEmailIgnoreCase(String email);
-
     Optional<Vendor> findFirstByVendorNameIgnoreCase(
             String vendorName
     );
