@@ -5,12 +5,13 @@ import com.digitalgoldvault.DTO.VendorDetailsDTO;
 import com.digitalgoldvault.DTO.VendorBranchResponse;
 import com.digitalgoldvault.Entity.Vendor;
 import com.digitalgoldvault.Repository.VendorRepository;
-
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 
@@ -195,6 +196,58 @@ public class VendorService {
                 branches
 
         );
+    }
+
+    // ==========================================
+// GET VENDORS WITH SEARCH AND PAGINATION
+// ==========================================
+
+    @Transactional(readOnly = true)
+    public Page<Vendor> getVendorsPage(
+            String search,
+            Pageable pageable
+    ) {
+
+        // Return all vendors with pagination
+        // when the search field is empty.
+
+        if (search == null || search.isBlank()) {
+
+            return vendorRepository.findAll(pageable);
+
+        }
+
+        // Remove unwanted spaces.
+
+        String keyword = search.trim();
+
+        // Support searching by exact vendor ID.
+
+        Integer vendorId = null;
+
+        try {
+
+            vendorId = Integer.valueOf(keyword);
+
+        } catch (NumberFormatException ignored) {
+
+            // Continue searching text fields.
+
+        }
+
+        // Search the database with pagination.
+
+        return vendorRepository
+                .findByVendorIdOrVendorNameContainingIgnoreCaseOrContactPersonNameContainingIgnoreCaseOrContactEmailContainingIgnoreCaseOrContactPhoneContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrWebsiteUrlContainingIgnoreCase(
+                        vendorId,
+                        keyword,
+                        keyword,
+                        keyword,
+                        keyword,
+                        keyword,
+                        keyword,
+                        pageable
+                );
     }
 
 }

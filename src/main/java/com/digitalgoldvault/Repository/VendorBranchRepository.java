@@ -20,7 +20,5 @@ public interface VendorBranchRepository
             Pageable pageable
     );
 
-    List<VendorBranch> findByVendor_VendorId(
-            Integer vendorId
-    );
+    List<VendorBranch> findByVendor_VendorId(Integer vendorId);
 }
