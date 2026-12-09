@@ -74,12 +74,35 @@ public class UserService {
     // ==========================================
 
     @Transactional(readOnly = true)
+    public Page<UserResponseDTO> getUsersPage(Pageable pageable) {
+
+        return getUsersPage("", pageable);
+    }
+
+
+    @Transactional(readOnly = true)
     public Page<UserResponseDTO> getUsersPage(
+            String search,
             Pageable pageable
     ) {
 
-        Page<User> users =
-                userRepository.findAll(pageable);
+        Page<User> users;
+
+        if (search == null || search.isBlank()) {
+
+            users = userRepository.findAll(pageable);
+
+        } else {
+
+            String keyword = search.trim();
+
+            users = userRepository
+                    .findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                            keyword,
+                            keyword,
+                            pageable
+                    );
+        }
 
         Map<Integer, Addresses> addresses =
                 loadAddresses(users.getContent());
